@@ -14,6 +14,7 @@ import {
   CartItem,
   LearningProgress,
   Order,
+  OrderEmailNotification,
   OrderStatus,
   PageRoute,
   PaymentMethod,
@@ -120,12 +121,14 @@ interface PortalContextValue {
   clearCart: () => void;
   placeDemoOrder: (details: {
     customerName: string;
+    customerEmail: string;
     customerPhone: string;
     deliveryAddress: string;
     city: string;
     pincode: string;
     paymentMethod: PaymentMethod;
   }) => Order | null;
+  saveOrderNotifications: (orderId: string, notifications: OrderEmailNotification[]) => void;
 
   // Product & Reviews
   incrementProductView: (productId: string) => void;
@@ -140,7 +143,9 @@ interface PortalContextValue {
     category: ProductCategory;
     location: string;
     phone: string;
+    email?: string;
     description: string;
+    bannerImage?: string;
   }) => { ok: boolean; message: string };
   updateBusiness: (id: string, updates: Partial<Business>) => void;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
@@ -384,7 +389,9 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
           productId: p.id,
           productName: p.name,
           businessId: p.businessId,
-          businessName: b?.name ?? 'Local Demo Shop',
+          businessName: b?.name ?? 'Local Shop',
+          sellerEmail: (p.contactEmail || b?.email || '').trim(),
+          sellerPhone: (p.contactPhone || b?.phone || '').trim(),
           category: p.category,
           price: p.price,
           quantity: ci.quantity,
@@ -409,6 +416,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       orderNumber: orderNum,
       customerId: currentUser?.id ?? 'usr-guest-demo',
       customerName: details.customerName.trim(),
+      customerEmail: details.customerEmail.trim().toLowerCase(),
       customerPhone: details.customerPhone.trim(),
       deliveryAddress: details.deliveryAddress.trim(),
       city: details.city.trim(),
@@ -420,6 +428,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       deliveryFee,
       total,
       items,
+      emailNotifications: [],
       createdAt: new Date().toISOString(),
       estimatedDeliveryDate: getEstimatedDeliveryDate(new Date()),
       isDemo: true,
@@ -451,6 +460,15 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
 
     notify(`Demo order ${orderNum} confirmed!`);
     return newOrder;
+  };
+
+  const saveOrderNotifications = (orderId: string, notifications: OrderEmailNotification[]) => {
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === orderId ? { ...o, emailNotifications: notifications } : o
+      ),
+    }));
   };
 
   const incrementProductView = (productId: string) => {
@@ -559,14 +577,14 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       ownerName: currentUser.name,
       location: data.location.trim() || currentUser.location || 'Vijayapura',
       phone: data.phone.trim() || currentUser.phone,
-      email: currentUser.email,
+      email: (data.email || currentUser.email).trim().toLowerCase(),
       description: data.description.trim() || 'Local business storefront registered on Localbizportal.',
       establishedYear: new Date().getFullYear(),
       rating: 4.5,
       visits: 1,
       status: 'Verified',
       isDemo: true,
-      bannerImage: '/src/assets/images/product_handicrafts_ilkal_1797849991050.jpg',
+      bannerImage: data.bannerImage?.trim() || '',
     };
     setState((prev) => ({
       ...prev,
@@ -781,6 +799,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         removeFromCart,
         clearCart,
         placeDemoOrder,
+        saveOrderNotifications,
         incrementProductView,
         addReview,
         addProduct,

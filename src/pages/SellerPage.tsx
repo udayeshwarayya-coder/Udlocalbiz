@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Edit2, Package, Plus, Store, Trash2, TrendingUp } from 'lucide-react';
+import { Edit2, Mail, Package, Plus, Store, Trash2, TrendingUp, Upload } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 import {
   CATEGORIES,
@@ -19,6 +19,7 @@ import {
 } from '../data/seedData';
 import { OrderStatus, Product, ProductCategory } from '../types/portal';
 import { MediaImage } from '../components/MediaImage';
+import { readAndResizeImageFile } from '../utils/imageUpload';
 
 const STATUS_OPTIONS: OrderStatus[] = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
 
@@ -48,6 +49,9 @@ export function SellerPage() {
   const [pUnit, setPUnit] = useState('1 unit');
   const [pDesc, setPDesc] = useState('');
   const [pImage, setPImage] = useState('');
+  const [pContactEmail, setPContactEmail] = useState('');
+  const [pContactPhone, setPContactPhone] = useState('');
+  const [pPhotoError, setPPhotoError] = useState('');
 
   const myBusiness =
     businesses.find((b) => b.id === currentUser?.businessId || b.ownerId === currentUser?.id) ??
@@ -56,13 +60,18 @@ export function SellerPage() {
   const [bizName, setBizName] = useState(myBusiness?.name ?? '');
   const [bizLocation, setBizLocation] = useState(myBusiness?.location ?? '');
   const [bizPhone, setBizPhone] = useState(myBusiness?.phone ?? '');
+  const [bizEmail, setBizEmail] = useState(myBusiness?.email ?? '');
   const [bizDesc, setBizDesc] = useState(myBusiness?.description ?? '');
+  const [bizBanner, setBizBanner] = useState(myBusiness?.bannerImage ?? '');
+  const [bizPhotoError, setBizPhotoError] = useState('');
 
   const [newShopName, setNewShopName] = useState('');
   const [newShopCategory, setNewShopCategory] = useState<ProductCategory>('Grocery');
   const [newShopLocation, setNewShopLocation] = useState(currentUser?.location ?? 'Vijayapura');
   const [newShopPhone, setNewShopPhone] = useState(currentUser?.phone ?? '');
+  const [newShopEmail, setNewShopEmail] = useState(currentUser?.email ?? '');
   const [newShopDesc, setNewShopDesc] = useState('');
+  const [newShopBanner, setNewShopBanner] = useState('');
   const [newShopError, setNewShopError] = useState('');
 
   const myProducts = useMemo(
@@ -136,7 +145,9 @@ export function SellerPage() {
         category: newShopCategory,
         location: newShopLocation,
         phone: newShopPhone,
+        email: newShopEmail,
         description: newShopDesc,
+        bannerImage: newShopBanner,
       });
       if (!res.ok) setNewShopError(res.message);
     };
@@ -195,15 +206,63 @@ export function SellerPage() {
               />
             </div>
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Shop Email (for order alerts)
+              </label>
+              <input
+                type="email"
+                required
+                value={newShopEmail}
+                onChange={(e) => setNewShopEmail(e.target.value)}
+                placeholder="shop@example.com"
+                className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Location</label>
+              <input
+                required
+                value={newShopLocation}
+                onChange={(e) => setNewShopLocation(e.target.value)}
+                placeholder="Area, City"
+                className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
+          </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Location</label>
-            <input
-              required
-              value={newShopLocation}
-              onChange={(e) => setNewShopLocation(e.target.value)}
-              placeholder="Area, City"
-              className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
-            />
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              Shop Photo (optional)
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                Upload Photo
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const compressed = await readAndResizeImageFile(file);
+                      setNewShopBanner(compressed);
+                      setNewShopError('');
+                    } catch (err) {
+                      setNewShopError(err instanceof Error ? err.message : 'Invalid image file.');
+                    }
+                  }}
+                />
+              </label>
+              <input
+                value={newShopBanner.startsWith('data:') ? '' : newShopBanner}
+                onChange={(e) => setNewShopBanner(e.target.value)}
+                placeholder="Or paste an image URL"
+                className="flex-1 min-w-[200px] px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Description</label>
@@ -235,6 +294,9 @@ export function SellerPage() {
     setPUnit('1 pack');
     setPDesc('');
     setPImage('');
+    setPContactEmail(myBusiness.email || currentUser.email || '');
+    setPContactPhone(myBusiness.phone || currentUser.phone || '');
+    setPPhotoError('');
     setShowForm(true);
   };
 
@@ -247,6 +309,9 @@ export function SellerPage() {
     setPUnit(p.unit);
     setPDesc(p.description);
     setPImage(p.image);
+    setPContactEmail(p.contactEmail || myBusiness.email || '');
+    setPContactPhone(p.contactPhone || myBusiness.phone || '');
+    setPPhotoError('');
     setShowForm(true);
   };
 
@@ -261,8 +326,10 @@ export function SellerPage() {
         price: Math.max(1, Number(pPrice) || 1),
         stock: Math.max(0, Math.floor(Number(pStock) || 0)),
         unit: pUnit.trim() || '1 unit',
-        description: pDesc.trim() || 'Fresh local listing from Vijayapura.',
+        description: pDesc.trim() || 'Local product listing.',
         image: finalImage,
+        contactEmail: pContactEmail.trim().toLowerCase() || myBusiness.email,
+        contactPhone: pContactPhone.trim() || myBusiness.phone,
       });
     } else {
       addProduct({
@@ -272,8 +339,10 @@ export function SellerPage() {
         price: Math.max(1, Number(pPrice) || 1),
         stock: Math.max(0, Math.floor(Number(pStock) || 0)),
         unit: pUnit.trim() || '1 unit',
-        description: pDesc.trim() || 'Fresh local listing from Vijayapura.',
+        description: pDesc.trim() || 'Local product listing.',
         image: finalImage,
+        contactEmail: pContactEmail.trim().toLowerCase() || myBusiness.email,
+        contactPhone: pContactPhone.trim() || myBusiness.phone,
       });
     }
     setShowForm(false);
@@ -286,7 +355,9 @@ export function SellerPage() {
       name: (bizName || myBusiness.name).trim(),
       location: (bizLocation || myBusiness.location).trim(),
       phone: (bizPhone || myBusiness.phone).trim(),
+      email: (bizEmail || myBusiness.email).trim().toLowerCase(),
       description: (bizDesc || myBusiness.description).trim(),
+      bannerImage: bizBanner.trim(),
     });
   };
 
@@ -341,7 +412,10 @@ export function SellerPage() {
                 setBizName(myBusiness.name);
                 setBizLocation(myBusiness.location);
                 setBizPhone(myBusiness.phone);
+                setBizEmail(myBusiness.email);
                 setBizDesc(myBusiness.description);
+                setBizBanner(myBusiness.bannerImage);
+                setBizPhotoError('');
               }
             }}
             className={`px-4 py-2 text-sm font-medium rounded-lg cursor-pointer transition-colors ${
@@ -489,15 +563,82 @@ export function SellerPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Image URL (optional)
+                    Contact Email (for order alerts)
                   </label>
                   <input
-                    value={pImage}
-                    onChange={(e) => setPImage(e.target.value)}
-                    placeholder="Leave blank for category photo"
+                    type="email"
+                    required
+                    value={pContactEmail}
+                    onChange={(e) => setPContactEmail(e.target.value)}
+                    placeholder="seller@example.com"
                     className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Contact Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={pContactPhone}
+                    onChange={(e) => setPContactPhone(e.target.value)}
+                    placeholder="10-digit mobile number"
+                    className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg font-mono"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-slate-700">
+                  Product Photo (upload from device or paste URL)
+                </label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    Choose Photo
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const compressed = await readAndResizeImageFile(file);
+                          setPImage(compressed);
+                          setPPhotoError('');
+                        } catch (err) {
+                          setPPhotoError(err instanceof Error ? err.message : 'Invalid image file.');
+                        }
+                      }}
+                    />
+                  </label>
+                  <input
+                    value={pImage.startsWith('data:') ? '' : pImage}
+                    onChange={(e) => setPImage(e.target.value)}
+                    placeholder="Or paste image URL (https://...)"
+                    className="flex-1 min-w-[220px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg"
+                  />
+                </div>
+                {pPhotoError && <p className="text-xs text-rose-700">{pPhotoError}</p>}
+                {pImage && (
+                  <div className="flex items-center gap-3 pt-1">
+                    <div className="w-20 h-16 rounded-lg overflow-hidden border border-slate-200 bg-white">
+                      <MediaImage
+                        src={pImage}
+                        alt="Product preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPImage('')}
+                      className="text-xs font-medium text-rose-700 hover:underline cursor-pointer"
+                    >
+                      Remove Photo
+                    </button>
+                  </div>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
@@ -580,48 +721,70 @@ export function SellerPage() {
               <p className="text-sm text-slate-600">No orders for this store yet.</p>
             </div>
           ) : (
-            myOrders.map((ord) => (
-              <div
-                key={ord.id}
-                className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-sm font-semibold text-slate-900">
-                      {ord.orderNumber}
-                    </span>
-                    <span className="text-xs text-slate-500">· {ord.customerName}</span>
-                    <span className="text-xs text-slate-500">· {ord.paymentMethod}</span>
-                  </div>
-                  <p className="text-xs text-slate-600">
-                    {ord.deliveryAddress}, {ord.city} - {ord.pincode}
-                  </p>
-                  <p className="text-xs text-emerald-700 font-medium">
-                    Est. delivery:{' '}
-                    {formatDeliveryDate(
-                      ord.estimatedDeliveryDate ?? getEstimatedDeliveryDate(ord.createdAt)
-                    )}{' '}
-                    (4 days after order)
-                  </p>
-                  <p className="text-xs font-mono font-semibold text-blue-700">
-                    Total: {formatINR(ord.total)}
-                  </p>
-                </div>
-
-                <select
-                  value={ord.status}
-                  aria-label={`Order status for ${ord.orderNumber}`}
-                  onChange={(e) => updateOrderStatus(ord.id, e.target.value as OrderStatus)}
-                  className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white shrink-0"
+            myOrders.map((ord) => {
+              const myItems = ord.items.filter((i) => i.businessId === myBusiness.id);
+              const mySubtotal = myItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+              const sellerEmailNote = ord.emailNotifications?.find(
+                (n) => n.recipientRole === 'seller' && n.businessId === myBusiness.id
+              );
+              return (
+                <div
+                  key={ord.id}
+                  className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                 >
-                  {STATUS_OPTIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-sm font-semibold text-slate-900">
+                        {ord.orderNumber}
+                      </span>
+                      <span className="text-xs text-slate-500">· {ord.customerName}</span>
+                      {ord.customerEmail && (
+                        <span className="text-xs font-mono text-slate-500">
+                          · {ord.customerEmail}
+                        </span>
+                      )}
+                      <span className="text-xs text-slate-500">· {ord.customerPhone}</span>
+                    </div>
+                    <p className="text-xs text-slate-700">
+                      Your shop items:{' '}
+                      {myItems.map((i) => `${i.productName} ×${i.quantity}`).join(', ')}
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      {ord.deliveryAddress}, {ord.city} - {ord.pincode} · {ord.paymentMethod}
+                    </p>
+                    <p className="text-xs text-emerald-700 font-medium">
+                      Est. delivery:{' '}
+                      {formatDeliveryDate(
+                        ord.estimatedDeliveryDate ?? getEstimatedDeliveryDate(ord.createdAt)
+                      )}{' '}
+                      (4 days after order)
+                    </p>
+                    <p className="text-xs font-mono font-semibold text-blue-700">
+                      Your Shop Subtotal: {formatINR(mySubtotal)}
+                    </p>
+                    {sellerEmailNote?.status === 'sent' && (
+                      <p className="pt-1 inline-flex items-center gap-1 text-xs text-emerald-700">
+                        <Mail className="w-3.5 h-3.5" />
+                        Order email sent to {sellerEmailNote.recipientEmail}
+                      </p>
+                    )}
+                  </div>
+
+                  <select
+                    value={ord.status}
+                    aria-label={`Order status for ${ord.orderNumber}`}
+                    onChange={(e) => updateOrderStatus(ord.id, e.target.value as OrderStatus)}
+                    className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white shrink-0"
+                  >
+                    {STATUS_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              );
+            })
           )}
         </div>
       )}
@@ -642,10 +805,14 @@ export function SellerPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Location</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Shop Email (for order alerts)
+              </label>
               <input
-                value={bizLocation}
-                onChange={(e) => setBizLocation(e.target.value)}
+                type="email"
+                required
+                value={bizEmail}
+                onChange={(e) => setBizEmail(e.target.value)}
                 className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
               />
             </div>
@@ -657,6 +824,46 @@ export function SellerPage() {
                 className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg font-mono"
               />
             </div>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Location</label>
+            <input
+              value={bizLocation}
+              onChange={(e) => setBizLocation(e.target.value)}
+              className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="block text-xs font-medium text-slate-700">Shop Banner Photo</label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                Upload Photo
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const compressed = await readAndResizeImageFile(file);
+                      setBizBanner(compressed);
+                      setBizPhotoError('');
+                    } catch (err) {
+                      setBizPhotoError(err instanceof Error ? err.message : 'Invalid image file.');
+                    }
+                  }}
+                />
+              </label>
+              <input
+                value={bizBanner.startsWith('data:') ? '' : bizBanner}
+                onChange={(e) => setBizBanner(e.target.value)}
+                placeholder="Or paste an image URL"
+                className="flex-1 min-w-[200px] px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+            </div>
+            {bizPhotoError && <p className="text-xs text-rose-700">{bizPhotoError}</p>}
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Description</label>

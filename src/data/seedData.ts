@@ -70,7 +70,7 @@ export const INITIAL_USERS: User[] = [
   {
     id: 'usr-admin-1',
     name: 'Portal Administrator',
-    email: 'admin.demo@localbizportal.in',
+    email: 'udayhiremath4321@gmail.com',
     phone: '9000000001',
     role: 'admin',
     location: 'Vijayapura HQ (Demo)',

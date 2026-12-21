@@ -69,6 +69,8 @@ export interface Product {
   unit: string;
   description: string;
   image: string;
+  contactEmail?: string;
+  contactPhone?: string;
   views: number;
   salesCount: number;
   rating: number;
@@ -93,10 +95,31 @@ export interface OrderItem {
   productName: string;
   businessId: string;
   businessName: string;
+  sellerEmail?: string;
+  sellerPhone?: string;
   category: ProductCategory;
   price: number;
   quantity: number;
   image: string;
+}
+
+export interface OrderEmailNotification {
+  id: string;
+  recipientRole: 'customer' | 'seller';
+  recipientEmail: string;
+  recipientName: string;
+  businessId?: string;
+  businessName?: string;
+  subject: string;
+  summary: string;
+  itemNames: string[];
+  amount: number;
+  attachmentName?: string;
+  attachmentHtml?: string;
+  deliveryMode: 'smtp' | 'n8n' | 'preview';
+  status: 'sent' | 'preview' | 'failed';
+  error?: string;
+  sentAt: string;
 }
 
 export interface Order {
@@ -104,6 +127,7 @@ export interface Order {
   orderNumber: string;
   customerId: string;
   customerName: string;
+  customerEmail?: string;
   customerPhone: string;
   deliveryAddress: string;
   city: string;
@@ -115,6 +139,7 @@ export interface Order {
   deliveryFee: number;
   total: number;
   items: OrderItem[];
+  emailNotifications?: OrderEmailNotification[];
   createdAt: string;
   estimatedDeliveryDate?: string;
   isDemo: boolean;

@@ -81,7 +81,7 @@ export function AuthPage() {
       id: 'admin',
       title: 'Admin Demo',
       desc: 'Review users, verify businesses, moderate flagged listings, and view logs.',
-      sampleEmail: 'admin.demo@localbizportal.in',
+      sampleEmail: 'udayhiremath4321@gmail.com',
       icon: Shield,
     },
   ];
@@ -208,7 +208,7 @@ export function AuthPage() {
                     role === 'seller'
                       ? 'seller.demo@localbizportal.in'
                       : role === 'admin'
-                        ? 'admin.demo@localbizportal.in'
+                        ? 'udayhiremath4321@gmail.com'
                         : 'ananya.demo@localbizportal.in'
                   }
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:border-blue-600"

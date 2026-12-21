@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import {
+  Mail,
   MapPin,
+  Phone,
   Search,
   ShoppingCart,
   Star,
@@ -325,9 +327,23 @@ export function MarketplacePage() {
                   {selectedProduct.unit} · {selectedProduct.stock} in stock
                 </p>
                 {selectedProductBiz && (
-                  <p className="text-xs text-slate-600 flex items-center gap-1">
+                  <p className="text-xs text-slate-600 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     {selectedProductBiz.location}
+                  </p>
+                )}
+                {(selectedProduct.contactPhone || selectedProductBiz?.phone) && (
+                  <p className="text-xs text-slate-600 flex items-center gap-1.5 font-mono">
+                    <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    {selectedProduct.contactPhone || selectedProductBiz?.phone}
+                  </p>
+                )}
+                {(selectedProduct.contactEmail || selectedProductBiz?.email) && (
+                  <p className="text-xs text-slate-600 flex items-center gap-1.5 truncate">
+                    <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span className="truncate">
+                      {selectedProduct.contactEmail || selectedProductBiz?.email}
+                    </span>
                   </p>
                 )}
                 <button

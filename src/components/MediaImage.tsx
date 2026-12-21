@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Store } from 'lucide-react';
+import { isSafeImageSrc } from '../utils/imageUpload';
 
 interface MediaImageProps {
   src: string;
@@ -11,7 +12,7 @@ interface MediaImageProps {
 export function MediaImage({ src, alt, className = '', fallbackLabel }: MediaImageProps) {
   const [failed, setFailed] = useState(false);
 
-  if (failed || !src) {
+  if (failed || !src || !isSafeImageSrc(src)) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-4 ${className}`}
