@@ -1,0 +1,6 @@
+{
+  "name": "Localbizportal",
+  "description": "Local Business Promotion & Market Analytics Portal empowering local shops in Vijayapura to sell online, learn digital commerce, and analyze market trends.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

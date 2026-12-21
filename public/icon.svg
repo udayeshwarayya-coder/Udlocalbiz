@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Localbizportal logo">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <rect x="64" y="64" width="384" height="384" rx="84" fill="#1d4ed8"/>
+  <path d="M148 212h216l-18-68H166l-18 68z" fill="#ffffff"/>
+  <path d="M168 232h176v126a18 18 0 0 1-18 18H186a18 18 0 0 1-18-18V232z" fill="#ffffff"/>
+  <rect x="224" y="276" width="64" height="100" rx="10" fill="#1d4ed8"/>
+  <circle cx="352" cy="176" r="24" fill="#a78bfa"/>
+</svg>
